@@ -1,0 +1,54 @@
+name: build-msvc2020
+on: push
+jobs:
+  main:
+    runs-on: windows-latest
+    steps:
+    - name: checkout
+      uses: actions/checkout@v4
+    - name: source
+      shell: cmd
+      run: |
+        set PATH=C:\Program Files\Git\cmd;%PATH%
+        if not exist protobuf git clone -b v32.1 --depth 1 https://github.com/protocolbuffers/protobuf.git
+    - name: mingw
+      shell: cmd
+      run: echo 1
+    - name: prepare
+      shell: cmd
+      run: |
+        if exist C:\mingw64 move /y C:\mingw64 C:\mingw64_
+        if exist "C:\Program Files\PostgreSQL" move /y "C:\Program Files\PostgreSQL" "C:\Program Files\PostgreSQL_"
+        if exist "C:\Program Files\MySQL" move /y "C:\Program Files\MySQL" "C:\Program Files\MySQL_"
+        if exist "C:\Program Files\OpenSSL" move /y "C:\Program Files\OpenSSL" "C:\Program Files\OpenSSL_"
+        if exist C:\Strawberry move /y C:\Strawberry C:\Strawberry_
+        if exist C:\tools\php move /y C:\tools\php C:\tools\php_
+        if exist "C:\Program Files\LLVM" move /y "C:\Program Files\LLVM" "C:\Program Files\LLVM_"
+    - name: compile
+      shell: cmd
+      run: |
+        set PATH=C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build;%PATH%
+        call vcvars64.bat
+        pushd protobuf
+            mkdir build
+            pushd build
+                cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=C:/protobuf-msvc2020 ..
+                cmake --build .
+                cmake --install .
+            popd
+        popd
+    - name: main
+      shell: cmd
+      run: |
+        set PATH=C:\Program Files\7-Zip;%PATH%
+        7z a -y protobuf-msvc2020.7z C:\protobuf-msvc2020
+    - name: upload
+      uses: actions/upload-artifact@v4
+      with:
+        name: protobuf-msvc2020
+        path: C:\protobuf-msvc2020
+    - name: release
+      uses: softprops/action-gh-release@v2
+      if: startsWith(github.ref, 'refs/tags/')
+      with:
+        files: protobuf-msvc2020.7z

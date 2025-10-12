@@ -1,0 +1,52 @@
+
+
+
+
+
+
+def source
+    git_clone(https://github.com/protocolbuffers/protobuf.git, :ref=v32.1, :depth=1)
+
+def compile
+    
+    
+    add_path(C:\mingw1310_64\bin)
+    set CC=C:\mingw1310_64\bin\gcc
+    set CXX=C:\mingw1310_64\bin\g++
+    
+
+    pushd protobuf
+        mkdir build
+        pushd build
+            cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=C:/protobuf-mingw13 ..
+            cmake --build .
+            cmake --install .
+        popd
+    popd
+
+def mingw
+    
+    add_path(C:\mingw1310_64\bin)
+    if_exist_return(C:\mingw1310_64\bin\gcc.exe)
+    download(https://github.com/brechtsanders/winlibs_mingw/releases/download/13.1.0-16.0.5-11.0.0-ucrt-r5/winlibs-x86_64-posix-seh-gcc-13.1.0-mingw-w64ucrt-11.0.0-r5.7z, :cache, :v)
+    7z rn winlibs-x86_64-posix-seh-gcc-13.1.0-mingw-w64ucrt-11.0.0-r5.7z mingw64 mingw1310_64
+    unzip(winlibs-x86_64-posix-seh-gcc-13.1.0-mingw-w64ucrt-11.0.0-r5.7z, :t=C:\mingw1310_64\bin\gcc.exe, :o=C:\)
+    
+
+def prepare
+    github_checkout()
+    move(C:\mingw64,C:\mingw64_, :t)
+    move("C:\Program Files\PostgreSQL","C:\Program Files\PostgreSQL_", :t)
+    move("C:\Program Files\MySQL","C:\Program Files\MySQL_", :t)
+    move("C:\Program Files\OpenSSL","C:\Program Files\OpenSSL_", :t)
+    move(C:\Strawberry,C:\Strawberry_, :t)
+    move(C:\tools\php,C:\tools\php_, :t)
+    move("C:\Program Files\LLVM","C:\Program Files\LLVM_", :t)
+
+def main depends on source mingw prepare compile
+    zip(protobuf-mingw13.7z, C:\protobuf-mingw13)
+    github_upload(C:\protobuf-mingw13)
+    github_release(protobuf-mingw13.7z)
+
+github-workflow 1
+workflow-name build-mingw13

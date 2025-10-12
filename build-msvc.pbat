@@ -1,0 +1,46 @@
+
+
+
+
+
+
+def source
+    git_clone(https://github.com/protocolbuffers/protobuf.git, :ref=v32.1, :depth=1)
+
+def compile
+    
+    
+    call_vcvars()
+    
+
+    pushd protobuf
+        mkdir build
+        pushd build
+            cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=C:/protobuf-msvc2020 ..
+            cmake --build .
+            cmake --install .
+        popd
+    popd
+
+def mingw
+    
+    echo 1
+    
+
+def prepare
+    github_checkout()
+    move(C:\mingw64,C:\mingw64_, :t)
+    move("C:\Program Files\PostgreSQL","C:\Program Files\PostgreSQL_", :t)
+    move("C:\Program Files\MySQL","C:\Program Files\MySQL_", :t)
+    move("C:\Program Files\OpenSSL","C:\Program Files\OpenSSL_", :t)
+    move(C:\Strawberry,C:\Strawberry_, :t)
+    move(C:\tools\php,C:\tools\php_, :t)
+    move("C:\Program Files\LLVM","C:\Program Files\LLVM_", :t)
+
+def main depends on source mingw prepare compile
+    zip(protobuf-msvc2020.7z, C:\protobuf-msvc2020)
+    github_upload(C:\protobuf-msvc2020)
+    github_release(protobuf-msvc2020.7z)
+
+github-workflow 1
+workflow-name build-msvc2020
